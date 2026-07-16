@@ -30,16 +30,24 @@ TodoRepositoryDep = Annotated[
 
 
 @router.get("")
-def list_todos(repository: TodoRepositoryDep) -> list[Todo]:
-    """List every stored Todo in insertion order.
+def list_todos(
+    repository: TodoRepositoryDep, completed: bool | None = None
+) -> list[Todo]:
+    """List stored Todos in insertion order, optionally filtered by state.
 
     Args:
         repository: Repository resolved from the current application.
+        completed: When provided, only Todos whose ``completed`` field
+            matches this value are returned. All Todos are returned when
+            omitted.
 
     Returns:
-        A snapshot of all stored Todos.
+        A snapshot of the matching Todos, in insertion order.
     """
-    return repository.list_all()
+    todos = repository.list_all()
+    if completed is None:
+        return todos
+    return [todo for todo in todos if todo.completed == completed]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
